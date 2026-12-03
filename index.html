@@ -304,7 +304,7 @@ select:focus{border-color:var(--accent)}
       <div id="vencPostElec" style="display:inline-block;margin:0 0 10px 0;padding:8px 12px;border:1px solid var(--border2);border-left:3px solid var(--dual);border-radius:4px;font-family:'IBM Plex Mono',monospace"></div>
       <canvas id="cVencTimeline" style="max-height:340px"></canvas>
       <div class="leg"><div class="li"><div class="ld" style="background:#fb923c"></div>Ya vencido (licitaciones pasadas)</div><div class="li"><div class="ld" style="background:#22c55e"></div>Próximo (calendario quincenal)</div></div>
-      <div class="src">Pasado: nominal ene–sep-26 llevado a precios de sep-26 (IPC INDEC) ≈ hoy, lic.19 a 22 sin ajustar · Próximo: nominal, se actualiza licitación a licitación</div>
+      <div class="src">Pasado: nominal ene–oct-26 llevado a precios de oct-26 (IPC INDEC) ≈ hoy, lic.21 y 22 (nov) sin ajustar · Próximo: nominal, se actualiza licitación a licitación</div>
     </div>
   </div>
 </div>
@@ -1013,21 +1013,21 @@ function buildRolloverCharts(){
       scales:{x:XA,y:{...YA(v=>`${v>0?'+':''}${v}%`),position:'left'},y1:{...YA(v=>`USD ${v}mn`),position:'right',grid:{display:false}}}}});
 }
 
-// Vencimientos en términos reales — expresado en pesos de HOY (sep-26)
-// Se infla cada mes con el IPC oficial ene–sep-26 hasta el nivel de precios de sep-26.
-// lic.19 a 22 (oct-nov) se dejan constantes (sin ajustar): sin IPC de octubre aún, diferencia de precios despreciable.
-const IPC_MES = {ene:0.0291, feb:0.0290, mar:0.0340, abr:0.0259, may:0.0210, jun:0.0189, jul:0.0210, ago:0.017, sep:0.019};
+// Vencimientos en términos reales — expresado en pesos de HOY (oct-26)
+// Se infla cada mes con el IPC oficial ene–oct-26 hasta el nivel de precios de oct-26.
+// lic.21 y 22 (nov) se dejan constantes (sin ajustar): sin IPC de noviembre aún, diferencia de precios despreciable.
+const IPC_MES = {ene:0.0291, feb:0.0290, mar:0.0340, abr:0.0259, may:0.0210, jun:0.0189, jul:0.0210, ago:0.017, sep:0.019, oct:0.022};
 function buildVencReal(){
-  const MES_ORD=['ene','feb','mar','abr','may','jun','jul','ago','sep'];
+  const MES_ORD=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct'];
   // índice de precios acumulado, base dic-25=1.00
   let idx=1;
   const CPI_IDX={};
   MES_ORD.forEach(m=>{ idx*=(1+IPC_MES[m]); CPI_IDX[m]=idx; });
-  const CPI_HOY = CPI_IDX['sep']; // nivel de precios de referencia = último IPC oficial (sep-26) ≈ hoy
+  const CPI_HOY = CPI_IDX['oct']; // nivel de precios de referencia = último IPC oficial (oct-26) ≈ hoy
   const lblsVR = D.map(d=>d.f);
   const real = D.map(d=>{
     const m = d.f.split('-')[1];
-    const mult = CPI_IDX[m] ? (CPI_HOY / CPI_IDX[m]) : 1; // oct-nov (lic.19 a 22) sin dato oficial → constante
+    const mult = CPI_IDX[m] ? (CPI_HOY / CPI_IDX[m]) : 1; // nov (lic.21 y 22) sin dato oficial → constante
     return +(d.venc * mult).toFixed(2);
   });
   // Vencimiento pre elecciones: suma desde la primera licitación pendiente hasta oct-27 inclusive
