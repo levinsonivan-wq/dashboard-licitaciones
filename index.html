@@ -346,14 +346,14 @@ select:focus{border-color:var(--accent)}
     <div class="tw tw-sticky"><table>
       <thead><tr>
         <th>N°</th><th>Fecha</th><th>Venc</th>
-        <th>Rollover</th><th>Ro Acum</th><th>Abs $bn</th>
+        <th>Rollover</th><th>% Post Elec.</th><th>Abs $bn</th>
         <th>B2C</th><th>WAM VE</th>
         <th>Lecap</th><th>CER</th><th>TAMAR</th><th>DL</th><th>Dual</th>
         <th>HD Adj</th>
       </tr></thead>
       <tbody id="tBody"></tbody>
     </table></div>
-    <div class="src">Vencimientos inferidos de rollover reportado excepto lic. 10, 13, 15 y 16 (oficiales)<br>N.O = No Ofrecido (el instrumento no se ofreció en esa licitación)</div>
+    <div class="src">Vencimientos inferidos de rollover reportado excepto lic. 10, 13, 15 y 16 (oficiales)<br>N.O = No Ofrecido (el instrumento no se ofreció en esa licitación)<br>% Post Elec. = % del VE adjudicado (pesos + DL, sin Bonar USD) con vencimiento posterior a oct-27</div>
   </div>
 </div>
 
@@ -493,20 +493,20 @@ const D_TABLA = [D[D.length-1], ...D.slice(0, D.length-1)];
 // ── VENCIMIENTOS DE PRÓXIMAS LICITACIONES (calendario quincenal, $bn) ──
 // Se actualiza licitación a licitación. Formato: {l:"etiqueta eje X", v:monto en $bn, vencido:true (opcional, marca el bucket como ya pasado -> se pinta naranja como el resto de "ya vencido")}.
 const VENC_PROXIMAS = [
-  {l:"Mid dic-26", v:36.7},
-  {l:"Mid ene-27", v:26.4},
-  {l:"ene-27", v:14.5},
-  {l:"Mid feb-27", v:0.0},
-  {l:"feb-27", v:8.6},
-  {l:"Mid mar-27", v:0.0},
+  {l:"Mid dic-26", v:14.8},
+  {l:"Mid ene-27", v:28.2},
+  {l:"ene-27", v:17.8},
+  {l:"Mid feb-27", v:7.0},
+  {l:"feb-27", v:8.7},
+  {l:"Mid mar-27", v:0.5},
   {l:"mar-27", v:7.5},
   {l:"Mid abr-27", v:0.0},
-  {l:"abr-27", v:20.9},
-  {l:"Mid may-27", v:1.3},
-  {l:"may-27", v:19.5},
+  {l:"abr-27", v:21.2},
+  {l:"Mid may-27", v:8.5},
+  {l:"may-27", v:20.9},
   {l:"Mid jun-27", v:0.0},
-  {l:"jun-27", v:25.0},
-  {l:"Mid jul-27", v:0.0},
+  {l:"jun-27", v:42.6},
+  {l:"Mid jul-27", v:3.8},
   {l:"jul-27", v:7.3},
   {l:"Mid ago-27", v:0.0},
   {l:"ago-27", v:3.0},
@@ -516,7 +516,7 @@ const VENC_PROXIMAS = [
   {l:"oct-27", v:1.5},
   {l:"Mid nov-27", v:0.3},
   {l:"nov-27", v:0.2},
-  {l:"Mid dic-27", v:29.2},
+  {l:"Mid dic-27", v:29.3},
   {l:"dic-27", v:0.0},
 ];
 
@@ -1133,6 +1133,19 @@ function buildHDCharts(){
 }
 
 // ── TAB 5: TABLA ─────────────────────────────────────────────────────────────
+// % del VE adjudicado (pesos+DL, sin Bonar USD) que vence después de oct-27 (post elecciones)
+function postElec(ins){
+  if(!ins) return 's/d';
+  const num=x=>parseFloat(String(x).replace(/\./g,'').replace(',','.'));
+  let tot=0, post=0;
+  ins.forEach(i=>{
+    if(i.tp==='HD') return;
+    const ve=num(i.ve_adj); if(isNaN(ve)) return;
+    const [dd,mm,yy]=i.v.split('/').map(Number);
+    tot+=ve; if(yy*100+mm>202710) post+=ve;
+  });
+  return tot? (post/tot*100).toFixed(1)+'%' : 's/d';
+}
 function buildTabla(){
   charts.tabla=true;
   const tb=document.getElementById('tBody');
@@ -1146,7 +1159,7 @@ function buildTabla(){
     tb.innerHTML+=`<tr ${idx===0?'class="row-latest" style="background:rgba(56,189,248,0.1);font-weight:600"':''}>
       <td>${d.n.split('-')[1]}</td><td>${d.f} 2026</td>
       <td>${d.venc==null?'s/d':'$'+d.venc.toFixed(2)}</td>
-      <td class="${rc}">${d.ro==null?'s/d':(d.ro*100).toFixed(1)+'%'}</td><td>${d.ro_acum==null?'s/d':d.ro_acum.toFixed(1)+'%'}</td>
+      <td class="${rc}">${d.ro==null?'s/d':(d.ro*100).toFixed(1)+'%'}</td><td>${postElec(ins)}</td>
       <td class="${ac}">${d.abs==null?'s/d':(d.abs>=0?'+':'')+d.abs.toFixed(2)+'bn'}</td>
       <td>${d.b2c.toFixed(2)}x</td>
       <td>${d.wve}d</td>
